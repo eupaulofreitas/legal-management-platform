@@ -3,6 +3,6 @@
  * Definem contratos para adapters externos (repositórios, serviços de autenticação, etc.).
  */
 
-export interface AuthPort {
-  verifyIdToken(token: string): Promise<{ uid: string; email?: string }>;
-}
+export * from "./auth.port";
+export * from "./client-repository.port";
+export * from "./audit-repository.port";

@@ -43,7 +43,15 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="footer-action">
+          <div className="footer-action" style={{ display: "flex", gap: "1rem", flexWrap: "wrap", justifyContent: "center" }}>
+            <Link
+              href="/clients"
+              className="btn btn-primary"
+              id="clients-module-link"
+            >
+              <span>Acessar Módulo de Clientes</span>
+              <span aria-hidden="true">→</span>
+            </Link>
             <Link
               href="/api/health"
               className="health-link"
@@ -52,7 +60,7 @@ export default function HomePage() {
               rel="noopener noreferrer"
             >
               <span>Verificar Health Check</span>
-              <span aria-hidden="true">→</span>
+              <span aria-hidden="true">↗</span>
             </Link>
           </div>
         </section>
