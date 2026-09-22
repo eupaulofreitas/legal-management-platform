@@ -202,3 +202,44 @@ As garantias de integridade são implementadas em camadas defensivas (validaçã
 - **Sem exposição de PII**: A coluna `actor_id` armazena o UID estável do usuário autenticado no Firebase Authentication. `actor_email` e dados pessoais completos não são persistidos no log de auditoria;
 - **Sobrevivência Independente**: A coluna `entity_id` não possui chave estrangeira `ON DELETE CASCADE`, garantindo que os registros de auditoria persistam de forma imutável mesmo em cenários de intervenções administrativas excepcionais;
 - **`affected_fields`**: Registra apenas os nomes técnicos dos campos modificados, sem expor dados sensíveis do cliente.
+
+---
+
+## 10. Módulo de Verificação de Conflito de Interesses
+
+O módulo de **Verificação Preventiva de Conflito de Interesses** permite a análise cadastral fática de novas oportunidades e partes contrárias antes do patrocínio jurídico, atuando estritamente como um instrumento analítico de subsídio à decisão profissional.
+
+### 10.1 Princípios e Neutralidade Terminológica
+- **Decisão Humana Obrigatória**: O sistema aponta correspondências cadastrais fáticas (*matches*); a decisão deontológica e a conclusão profissional cabem exclusivamente ao advogado responsável.
+- **Terminologia Neutra**: O software adota estritamente conceitos fáticos e neutros (*verificação preventiva*, *possível correspondência*, *revisão humana*, *decisão profissional*, *rastreabilidade*), sem codificar juízos jurídicos definitivos ou classificações disciplinares.
+- **100% Determinístico**: Opera puramente através de índices B-Tree e dados determinísticos no PostgreSQL, sem o uso de IA probabilística ou heurísticas opacas nesta fase.
+
+### 10.2 Modelo Relacional e Separação de Estados
+O modelo é estruturado em 4 tabelas dedicadas somadas a uma extensão de normalização persistida em `clients`:
+1. **`conflict_checks`**: Agregado raiz representando o workflow funcional: `draft`, `executing`, `pending_review`, `reviewed`, `cancelled`. Fluxo principal: `draft` $\rightarrow$ `executing` $\rightarrow$ `pending_review` $\rightarrow$ `reviewed`. Reexecuções transicionam de `reviewed` $\rightarrow$ `executing` $\rightarrow$ `pending_review` (ou de `pending_review` $\rightarrow$ `executing` antes da emissão do parecer). `cancelled` permanece como estado terminal.
+2. **`conflict_check_subjects`**: Partes envolvidas na oportunidade (`prospective_client`, `opposing_party`, `related_party`, `other`), com identificadores fiscais e contatos opcionais (e-mail e telefone) com normalização determinística.
+3. **`conflict_check_runs`**: Execuções e histórico inviolável de conclusões humanas. O status reflete exclusivamente o estado técnico da execução (`running`, `completed`, `failed`). As conclusões permitidas (`cleared`, `conflict_confirmed`, `cleared_with_reservations`) são registradas exclusivamente por ação humana e vinculadas ao run `completed` mais recente da verificação. A revisão humana não altera o status técnico `completed` do run, alterando apenas `conflict_checks.status` de `pending_review` para `reviewed`. Reexecuções criam novos runs (`run_number = N + 1`) sem sobrescrever pareceres históricos anteriores.
+4. **`conflict_check_matches`**: Evidências fáticas detectadas pelo motor de busca. A FK `client_id` é `nullable` com `ON DELETE SET NULL`, garantindo que a exclusão administrativa de um cliente não destrua a evidência histórica. Integridade relacional composta garante no PostgreSQL que run e subject pertençam ao mesmo `conflict_check_id`.
+
+### 10.3 Extensão do Módulo de Clientes e Normalização Persistida
+Para assegurar correspondência simétrica exata sem chamadas dinâmicas pesadas no banco nem extensões como `unaccent`/`pg_trgm`, a tabela `clients` mantém as colunas:
+- `normalized_name`, `normalized_company_name` e `normalized_trade_name` com índices parciais B-Tree, atualizadas deterministicamente em escritas (`CreateClient` e `PatchClient`) via `normalizeSearchName`.
+
+### 10.4 Regras de Correspondência (`match_type`) e Intensidade do Sinal (`signal_strength`)
+- **`DOCUMENT_EXACT`** $\rightarrow$ `signal_strength = strong`: CPF exato (11 dígitos) ou CNPJ exato (14 dígitos).
+- **`NAME_EXACT`** $\rightarrow$ `signal_strength = medium`: Igualdade exata após `normalizeSearchName` em `normalized_name`, `normalized_company_name` ou `normalized_trade_name`.
+- **`CONTACT_EMAIL_EXACT`** $\rightarrow$ `signal_strength = medium`: E-mail normalizado exato (`LOWER(TRIM(value))`) pesquisado em `client_contacts` onde `type = 'email'`.
+- **`CONTACT_PHONE_EXACT`** $\rightarrow$ `signal_strength = weak`: Telefone normalizado exato (apenas dígitos) pesquisado em `client_contacts` onde `type IN ('phone', 'mobile')`.
+
+### 10.5 Minimização LGPD e Snapshot de PII Mínima e Necessária
+- O campo `entity_snapshot` (JSONB) observa estritamente o princípio da **PII Mínima e Necessária**, contendo exclusivamente uma allowlist:
+  - `displayName`, `personType`, `clientStatus`, `isArchived`, `documentMasked` (quando aplicável), `contactMasked` (quando aplicável) e `matchedField`.
+- É expressamente proibida a inclusão de CPF/CNPJ completo, e-mail completo, telefone completo, endereços, anotações ou dados financeiros no snapshot de evidências.
+- Erros técnicos persistidos utilizam códigos sanitizados conhecidos, sem exposição de stack traces ou PII.
+
+### 10.6 Fases Transacionais, Concorrência e Falhas
+- **Fase A (Transação Curta - Lock)**: Transição atômica de status para `executing` com Optimistic Locking (`version`), geração sequencial do run em status `running` e recuperação atômica de *stale runs* (> 5 min). Em stale recovery, deriva o estado seguro pelo último run `completed` (com conclusão $\rightarrow$ `reviewed`, sem conclusão $\rightarrow$ `pending_review`, sem run $\rightarrow$ `draft`).
+- **Fase B (Leitura Read-Only)**: Consultas parametrizadas contra os índices B-Tree sem reter travas abertas no PostgreSQL.
+- **Fase C (Transação Curta - Sucesso)**: Inserção com deduplicação de matches, conclusão do run (`completed`), avanço do check para `pending_review` e auditoria.
+- **Fase D (Transação Compensatória)**: Marcação do run como `failed` com código sanitizado (`EXECUTION_INTERNAL_ERROR`). O `conflict_check` **nunca** recebe status `failed`: retorna a um estado seguro derivado do último run `completed` anterior (com conclusão $\rightarrow$ `reviewed`, sem conclusão $\rightarrow$ `pending_review`, sem nenhum run concluído $\rightarrow$ `draft`). Não degrada uma verificação previamente revisada para `pending_review` apenas por falha em uma nova execução.
+- **Concorrência**: Controle otimista de versão via `UPDATE ... WHERE id = :id AND version = :version`, retornando `HTTP 409 Conflict` sob corrida de escritas.

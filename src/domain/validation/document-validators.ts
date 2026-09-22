@@ -118,3 +118,61 @@ export function normalizeEmail(email: string | null | undefined): string {
 export function normalizePostalCode(cep: string | null | undefined): string {
   return normalizeDigits(cep);
 }
+
+/**
+ * Normaliza um nome para comparação determinística em buscas de conflito.
+ * Remove acentos (NFD), pontuações, caracteres especiais, reduz espaços múltiplos e converte para minúsculas.
+ */
+export function normalizeSearchName(name: string | null | undefined): string {
+  if (!name) return "";
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Mascara CPF ou CNPJ para conformidade com a LGPD e snapshots seguros.
+ * CPF: 123.***.***-01
+ * CNPJ: 12.***.***-0001-95
+ */
+export function maskDocument(document: string | null | undefined): string {
+  const digits = normalizeDigits(document);
+  if (digits.length === 11) {
+    return `${digits.slice(0, 3)}.***.***-${digits.slice(9, 11)}`;
+  }
+  if (digits.length === 14) {
+    return `${digits.slice(0, 2)}.***.***/${digits.slice(8, 12)}-${digits.slice(12, 14)}`;
+  }
+  if (!digits) return "";
+  return digits.length > 4 ? `${digits.slice(0, 2)}***${digits.slice(-2)}` : "***";
+}
+
+/**
+ * Mascara e-mail ou telefone para snapshots e evidências sem exposição desnecessária de PII.
+ * Email: c***@empresa.com.br
+ * Telefone: (11) ****-1234
+ */
+export function maskContact(contact: string | null | undefined, type: "email" | "phone" = "email"): string {
+  if (!contact) return "";
+  const trimmed = contact.trim();
+  if (type === "email" || trimmed.includes("@")) {
+    const parts = trimmed.split("@");
+    if (parts.length !== 2) return "***";
+    const [user, domain] = parts;
+    const maskedUser = (user && user.length > 1) ? `${user.charAt(0)}***` : "***";
+    return `${maskedUser}@${domain}`;
+  }
+
+  // Telefone
+  const digits = normalizeDigits(trimmed);
+  if (digits.length >= 10) {
+    const ddd = digits.slice(0, 2);
+    const lastDigits = digits.slice(-4);
+    return `(${ddd}) ****-${lastDigits}`;
+  }
+  return "***";
+}

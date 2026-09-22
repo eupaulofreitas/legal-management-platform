@@ -38,6 +38,11 @@ export const clients = pgTable(
     tradeName: varchar("trade_name", { length: 255 }),
     cnpj: varchar("cnpj", { length: 14 }),
 
+    // Campos de normalização determinística para busca de conflito
+    normalizedName: varchar("normalized_name", { length: 255 }),
+    normalizedCompanyName: varchar("normalized_company_name", { length: 255 }),
+    normalizedTradeName: varchar("normalized_trade_name", { length: 255 }),
+
     // Observações internas e notas
     notes: text("notes"),
 
@@ -94,6 +99,11 @@ export const clients = pgTable(
     // Índices operacionais para filtros e ordenação determinística
     index("clients_status_type_created_idx").on(table.status, table.personType, table.createdAt),
     index("clients_archived_at_idx").on(table.archivedAt),
+
+    // Índices B-Tree para busca determinística de igualdade de nomes
+    index("clients_norm_name_idx").on(table.normalizedName).where(sql`${table.normalizedName} IS NOT NULL`),
+    index("clients_norm_company_name_idx").on(table.normalizedCompanyName).where(sql`${table.normalizedCompanyName} IS NOT NULL`),
+    index("clients_norm_trade_name_idx").on(table.normalizedTradeName).where(sql`${table.normalizedTradeName} IS NOT NULL`),
   ]
 );
 

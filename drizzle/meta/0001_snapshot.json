@@ -1,0 +1,1534 @@
+{
+  "id": "64c9b8a8-9b9b-4a9e-b744-dcec150eead0",
+  "prevId": "ab11f876-81b7-4ab8-bf38-c41839bd6850",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.client_addresses": {
+      "name": "client_addresses",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "client_id": {
+          "name": "client_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "postal_code": {
+          "name": "postal_code",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "street": {
+          "name": "street",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "number": {
+          "name": "number",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "complement": {
+          "name": "complement",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "neighborhood": {
+          "name": "neighborhood",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "city": {
+          "name": "city",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "country": {
+          "name": "country",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'BR'"
+        },
+        "type": {
+          "name": "type",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'commercial'"
+        },
+        "is_primary": {
+          "name": "is_primary",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "client_addresses_client_id_idx": {
+          "name": "client_addresses_client_id_idx",
+          "columns": [
+            {
+              "expression": "client_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "client_addresses_primary_idx": {
+          "name": "client_addresses_primary_idx",
+          "columns": [
+            {
+              "expression": "client_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"client_addresses\".\"is_primary\" = true",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "client_addresses_client_id_clients_id_fk": {
+          "name": "client_addresses_client_id_clients_id_fk",
+          "tableFrom": "client_addresses",
+          "tableTo": "clients",
+          "columnsFrom": [
+            "client_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_address_type": {
+          "name": "chk_address_type",
+          "value": "\"client_addresses\".\"type\" IN ('residential', 'commercial', 'billing', 'correspondence')"
+        },
+        "chk_address_postal_code": {
+          "name": "chk_address_postal_code",
+          "value": "(\"client_addresses\".\"country\" = 'BR' AND \"client_addresses\".\"postal_code\" IS NOT NULL AND \"client_addresses\".\"postal_code\" ~ '^[0-9]{8}$') OR (\"client_addresses\".\"country\" <> 'BR' AND (\"client_addresses\".\"postal_code\" IS NULL OR (\"client_addresses\".\"postal_code\" !~ '[\\x00-\\x1F\\x7F]' AND length(trim(\"client_addresses\".\"postal_code\")) > 0)))"
+        },
+        "chk_address_brazil_state": {
+          "name": "chk_address_brazil_state",
+          "value": "(\"client_addresses\".\"country\" = 'BR' AND \"client_addresses\".\"state\" IS NOT NULL AND \"client_addresses\".\"state\" IN ('AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO')) OR (\"client_addresses\".\"country\" <> 'BR' AND (\"client_addresses\".\"state\" IS NULL OR (\"client_addresses\".\"state\" !~ '[\\x00-\\x1F\\x7F]' AND length(trim(\"client_addresses\".\"state\")) > 0)))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.client_contacts": {
+      "name": "client_contacts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "client_id": {
+          "name": "client_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_primary": {
+          "name": "is_primary",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "client_contacts_client_id_idx": {
+          "name": "client_contacts_client_id_idx",
+          "columns": [
+            {
+              "expression": "client_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "client_contacts_primary_per_type_idx": {
+          "name": "client_contacts_primary_per_type_idx",
+          "columns": [
+            {
+              "expression": "client_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"client_contacts\".\"is_primary\" = true",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "client_contacts_client_id_clients_id_fk": {
+          "name": "client_contacts_client_id_clients_id_fk",
+          "tableFrom": "client_contacts",
+          "tableTo": "clients",
+          "columnsFrom": [
+            "client_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_contact_type": {
+          "name": "chk_contact_type",
+          "value": "\"client_contacts\".\"type\" IN ('email', 'phone', 'mobile')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.clients": {
+      "name": "clients",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "person_type": {
+          "name": "person_type",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'prospect'"
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cpf": {
+          "name": "cpf",
+          "type": "varchar(11)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "birth_date": {
+          "name": "birth_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "company_name": {
+          "name": "company_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "trade_name": {
+          "name": "trade_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cnpj": {
+          "name": "cnpj",
+          "type": "varchar(14)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "normalized_name": {
+          "name": "normalized_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "normalized_company_name": {
+          "name": "normalized_company_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "normalized_trade_name": {
+          "name": "normalized_trade_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archived_by": {
+          "name": "archived_by",
+          "type": "varchar(128)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archive_reason": {
+          "name": "archive_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "clients_cpf_unique_idx": {
+          "name": "clients_cpf_unique_idx",
+          "columns": [
+            {
+              "expression": "cpf",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"clients\".\"cpf\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "clients_cnpj_unique_idx": {
+          "name": "clients_cnpj_unique_idx",
+          "columns": [
+            {
+              "expression": "cnpj",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"clients\".\"cnpj\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "clients_status_type_created_idx": {
+          "name": "clients_status_type_created_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "person_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "clients_archived_at_idx": {
+          "name": "clients_archived_at_idx",
+          "columns": [
+            {
+              "expression": "archived_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "clients_norm_name_idx": {
+          "name": "clients_norm_name_idx",
+          "columns": [
+            {
+              "expression": "normalized_name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"clients\".\"normalized_name\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "clients_norm_company_name_idx": {
+          "name": "clients_norm_company_name_idx",
+          "columns": [
+            {
+              "expression": "normalized_company_name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"clients\".\"normalized_company_name\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "clients_norm_trade_name_idx": {
+          "name": "clients_norm_trade_name_idx",
+          "columns": [
+            {
+              "expression": "normalized_trade_name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"clients\".\"normalized_trade_name\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_client_person_type": {
+          "name": "chk_client_person_type",
+          "value": "\"clients\".\"person_type\" IN ('individual', 'legal_entity')"
+        },
+        "chk_client_status": {
+          "name": "chk_client_status",
+          "value": "\"clients\".\"status\" IN ('prospect', 'active', 'former')"
+        },
+        "chk_client_individual_fields": {
+          "name": "chk_client_individual_fields",
+          "value": "(\"clients\".\"person_type\" = 'individual' AND \"clients\".\"name\" IS NOT NULL AND \"clients\".\"company_name\" IS NULL AND \"clients\".\"trade_name\" IS NULL AND \"clients\".\"cnpj\" IS NULL) OR (\"clients\".\"person_type\" = 'legal_entity')"
+        },
+        "chk_client_legal_entity_fields": {
+          "name": "chk_client_legal_entity_fields",
+          "value": "(\"clients\".\"person_type\" = 'legal_entity' AND \"clients\".\"company_name\" IS NOT NULL AND \"clients\".\"name\" IS NULL AND \"clients\".\"birth_date\" IS NULL AND \"clients\".\"cpf\" IS NULL) OR (\"clients\".\"person_type\" = 'individual')"
+        },
+        "chk_client_cpf_format": {
+          "name": "chk_client_cpf_format",
+          "value": "\"clients\".\"cpf\" IS NULL OR \"clients\".\"cpf\" ~ '^[0-9]{11}$'"
+        },
+        "chk_client_cnpj_format": {
+          "name": "chk_client_cnpj_format",
+          "value": "\"clients\".\"cnpj\" IS NULL OR \"clients\".\"cnpj\" ~ '^[0-9]{14}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.audit_events": {
+      "name": "audit_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "actor_id": {
+          "name": "actor_id",
+          "type": "varchar(128)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entity_type": {
+          "name": "entity_type",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'client'"
+        },
+        "entity_id": {
+          "name": "entity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "correlation_id": {
+          "name": "correlation_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "affected_fields": {
+          "name": "affected_fields",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "audit_events_entity_idx": {
+          "name": "audit_events_entity_idx",
+          "columns": [
+            {
+              "expression": "entity_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "entity_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "audit_events_correlation_id_idx": {
+          "name": "audit_events_correlation_id_idx",
+          "columns": [
+            {
+              "expression": "correlation_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "audit_events_actor_created_idx": {
+          "name": "audit_events_actor_created_idx",
+          "columns": [
+            {
+              "expression": "actor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.conflict_check_matches": {
+      "name": "conflict_check_matches",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "conflict_check_id": {
+          "name": "conflict_check_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "run_id": {
+          "name": "run_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "matched_entity_type": {
+          "name": "matched_entity_type",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "matched_entity_id": {
+          "name": "matched_entity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "client_id": {
+          "name": "client_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "match_type": {
+          "name": "match_type",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "signal_strength": {
+          "name": "signal_strength",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "matched_field": {
+          "name": "matched_field",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entity_snapshot": {
+          "name": "entity_snapshot",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "conflict_check_matches_run_subject_dedup_idx": {
+          "name": "conflict_check_matches_run_subject_dedup_idx",
+          "columns": [
+            {
+              "expression": "run_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "subject_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "match_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "matched_entity_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "matched_entity_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "matched_field",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "conflict_check_matches_run_id_idx": {
+          "name": "conflict_check_matches_run_id_idx",
+          "columns": [
+            {
+              "expression": "run_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "conflict_check_matches_client_id_idx": {
+          "name": "conflict_check_matches_client_id_idx",
+          "columns": [
+            {
+              "expression": "client_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "conflict_check_matches_signal_idx": {
+          "name": "conflict_check_matches_signal_idx",
+          "columns": [
+            {
+              "expression": "signal_strength",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "conflict_check_matches_conflict_check_id_conflict_checks_id_fk": {
+          "name": "conflict_check_matches_conflict_check_id_conflict_checks_id_fk",
+          "tableFrom": "conflict_check_matches",
+          "tableTo": "conflict_checks",
+          "columnsFrom": [
+            "conflict_check_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "conflict_check_matches_client_id_clients_id_fk": {
+          "name": "conflict_check_matches_client_id_clients_id_fk",
+          "tableFrom": "conflict_check_matches",
+          "tableTo": "clients",
+          "columnsFrom": [
+            "client_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "fk_matches_run_and_check": {
+          "name": "fk_matches_run_and_check",
+          "tableFrom": "conflict_check_matches",
+          "tableTo": "conflict_check_runs",
+          "columnsFrom": [
+            "run_id",
+            "conflict_check_id"
+          ],
+          "columnsTo": [
+            "id",
+            "conflict_check_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "fk_matches_subject_and_check": {
+          "name": "fk_matches_subject_and_check",
+          "tableFrom": "conflict_check_matches",
+          "tableTo": "conflict_check_subjects",
+          "columnsFrom": [
+            "subject_id",
+            "conflict_check_id"
+          ],
+          "columnsTo": [
+            "id",
+            "conflict_check_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_match_signal_strength": {
+          "name": "chk_match_signal_strength",
+          "value": "\"conflict_check_matches\".\"signal_strength\" IN ('strong', 'medium', 'weak')"
+        },
+        "chk_match_type": {
+          "name": "chk_match_type",
+          "value": "\"conflict_check_matches\".\"match_type\" IN ('DOCUMENT_EXACT', 'NAME_EXACT', 'CONTACT_EMAIL_EXACT', 'CONTACT_PHONE_EXACT')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.conflict_check_runs": {
+      "name": "conflict_check_runs",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "conflict_check_id": {
+          "name": "conflict_check_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "run_number": {
+          "name": "run_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'running'"
+        },
+        "executed_by": {
+          "name": "executed_by",
+          "type": "varchar(128)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "match_count": {
+          "name": "match_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "has_strong_match": {
+          "name": "has_strong_match",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "error_message": {
+          "name": "error_message",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "execution_duration_ms": {
+          "name": "execution_duration_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "conclusion": {
+          "name": "conclusion",
+          "type": "varchar(45)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "conclusion_notes": {
+          "name": "conclusion_notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reviewed_by": {
+          "name": "reviewed_by",
+          "type": "varchar(128)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reviewed_at": {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "conflict_check_runs_check_run_number_uniq": {
+          "name": "conflict_check_runs_check_run_number_uniq",
+          "columns": [
+            {
+              "expression": "conflict_check_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "run_number",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "conflict_check_runs_check_run_idx": {
+          "name": "conflict_check_runs_check_run_idx",
+          "columns": [
+            {
+              "expression": "conflict_check_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "run_number",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "conflict_check_runs_conflict_check_id_conflict_checks_id_fk": {
+          "name": "conflict_check_runs_conflict_check_id_conflict_checks_id_fk",
+          "tableFrom": "conflict_check_runs",
+          "tableTo": "conflict_checks",
+          "columnsFrom": [
+            "conflict_check_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "conflict_check_runs_id_check_uniq": {
+          "name": "conflict_check_runs_id_check_uniq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "conflict_check_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "chk_run_number": {
+          "name": "chk_run_number",
+          "value": "\"conflict_check_runs\".\"run_number\" >= 1"
+        },
+        "chk_run_match_count": {
+          "name": "chk_run_match_count",
+          "value": "\"conflict_check_runs\".\"match_count\" >= 0"
+        },
+        "chk_run_duration": {
+          "name": "chk_run_duration",
+          "value": "\"conflict_check_runs\".\"execution_duration_ms\" IS NULL OR \"conflict_check_runs\".\"execution_duration_ms\" >= 0"
+        },
+        "chk_run_status": {
+          "name": "chk_run_status",
+          "value": "\"conflict_check_runs\".\"status\" IN ('running', 'completed', 'failed')"
+        },
+        "chk_run_temporal_consistency": {
+          "name": "chk_run_temporal_consistency",
+          "value": "(\"conflict_check_runs\".\"status\" = 'running' AND \"conflict_check_runs\".\"completed_at\" IS NULL) OR (\"conflict_check_runs\".\"status\" IN ('completed', 'failed') AND \"conflict_check_runs\".\"completed_at\" IS NOT NULL)"
+        },
+        "chk_run_conclusion": {
+          "name": "chk_run_conclusion",
+          "value": "\"conflict_check_runs\".\"conclusion\" IS NULL OR \"conflict_check_runs\".\"conclusion\" IN ('cleared', 'conflict_confirmed', 'cleared_with_reservations')"
+        },
+        "chk_run_review_consistency": {
+          "name": "chk_run_review_consistency",
+          "value": "(\"conflict_check_runs\".\"conclusion\" IS NULL AND \"conflict_check_runs\".\"reviewed_by\" IS NULL AND \"conflict_check_runs\".\"reviewed_at\" IS NULL) OR (\"conflict_check_runs\".\"conclusion\" IS NOT NULL AND \"conflict_check_runs\".\"status\" = 'completed' AND \"conflict_check_runs\".\"reviewed_by\" IS NOT NULL AND \"conflict_check_runs\".\"reviewed_at\" IS NOT NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.conflict_check_subjects": {
+      "name": "conflict_check_subjects",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "conflict_check_id": {
+          "name": "conflict_check_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "person_type": {
+          "name": "person_type",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "normalized_name": {
+          "name": "normalized_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "document": {
+          "name": "document",
+          "type": "varchar(14)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "document_type": {
+          "name": "document_type",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "normalized_email": {
+          "name": "normalized_email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phone": {
+          "name": "phone",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "normalized_phone": {
+          "name": "normalized_phone",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "client_id": {
+          "name": "client_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "conflict_check_subjects_check_id_idx": {
+          "name": "conflict_check_subjects_check_id_idx",
+          "columns": [
+            {
+              "expression": "conflict_check_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "conflict_check_subjects_doc_idx": {
+          "name": "conflict_check_subjects_doc_idx",
+          "columns": [
+            {
+              "expression": "document",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"conflict_check_subjects\".\"document\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "conflict_check_subjects_norm_name_idx": {
+          "name": "conflict_check_subjects_norm_name_idx",
+          "columns": [
+            {
+              "expression": "normalized_name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "conflict_check_subjects_norm_email_idx": {
+          "name": "conflict_check_subjects_norm_email_idx",
+          "columns": [
+            {
+              "expression": "normalized_email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"conflict_check_subjects\".\"normalized_email\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "conflict_check_subjects_norm_phone_idx": {
+          "name": "conflict_check_subjects_norm_phone_idx",
+          "columns": [
+            {
+              "expression": "normalized_phone",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"conflict_check_subjects\".\"normalized_phone\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "conflict_check_subjects_conflict_check_id_conflict_checks_id_fk": {
+          "name": "conflict_check_subjects_conflict_check_id_conflict_checks_id_fk",
+          "tableFrom": "conflict_check_subjects",
+          "tableTo": "conflict_checks",
+          "columnsFrom": [
+            "conflict_check_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "conflict_check_subjects_client_id_clients_id_fk": {
+          "name": "conflict_check_subjects_client_id_clients_id_fk",
+          "tableFrom": "conflict_check_subjects",
+          "tableTo": "clients",
+          "columnsFrom": [
+            "client_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "conflict_check_subjects_id_check_uniq": {
+          "name": "conflict_check_subjects_id_check_uniq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "conflict_check_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "chk_subject_role": {
+          "name": "chk_subject_role",
+          "value": "\"conflict_check_subjects\".\"role\" IN ('prospective_client', 'opposing_party', 'related_party', 'other')"
+        },
+        "chk_subject_person_type": {
+          "name": "chk_subject_person_type",
+          "value": "\"conflict_check_subjects\".\"person_type\" IN ('individual', 'legal_entity')"
+        },
+        "chk_subject_doc_presence": {
+          "name": "chk_subject_doc_presence",
+          "value": "(\"conflict_check_subjects\".\"document\" IS NULL AND \"conflict_check_subjects\".\"document_type\" IS NULL) OR (\"conflict_check_subjects\".\"document\" IS NOT NULL AND \"conflict_check_subjects\".\"document_type\" IS NOT NULL)"
+        },
+        "chk_subject_pf_doc": {
+          "name": "chk_subject_pf_doc",
+          "value": "(\"conflict_check_subjects\".\"person_type\" = 'individual' AND (\"conflict_check_subjects\".\"document_type\" IS NULL OR \"conflict_check_subjects\".\"document_type\" = 'cpf') AND (\"conflict_check_subjects\".\"document\" IS NULL OR \"conflict_check_subjects\".\"document\" ~ '^[0-9]{11}$')) OR (\"conflict_check_subjects\".\"person_type\" = 'legal_entity')"
+        },
+        "chk_subject_pj_doc": {
+          "name": "chk_subject_pj_doc",
+          "value": "(\"conflict_check_subjects\".\"person_type\" = 'legal_entity' AND (\"conflict_check_subjects\".\"document_type\" IS NULL OR \"conflict_check_subjects\".\"document_type\" = 'cnpj') AND (\"conflict_check_subjects\".\"document\" IS NULL OR \"conflict_check_subjects\".\"document\" ~ '^[0-9]{14}$')) OR (\"conflict_check_subjects\".\"person_type\" = 'individual')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.conflict_checks": {
+      "name": "conflict_checks",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "matter_description": {
+          "name": "matter_description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'draft'"
+        },
+        "requested_by": {
+          "name": "requested_by",
+          "type": "varchar(128)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cancelled_by": {
+          "name": "cancelled_by",
+          "type": "varchar(128)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancelled_at": {
+          "name": "cancelled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancel_reason": {
+          "name": "cancel_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "conflict_checks_status_created_idx": {
+          "name": "conflict_checks_status_created_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "conflict_checks_requested_by_idx": {
+          "name": "conflict_checks_requested_by_idx",
+          "columns": [
+            {
+              "expression": "requested_by",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_conflict_check_status": {
+          "name": "chk_conflict_check_status",
+          "value": "\"conflict_checks\".\"status\" IN ('draft', 'executing', 'pending_review', 'reviewed', 'cancelled')"
+        },
+        "chk_conflict_check_version": {
+          "name": "chk_conflict_check_version",
+          "value": "\"conflict_checks\".\"version\" >= 1"
+        },
+        "chk_conflict_check_cancellation": {
+          "name": "chk_conflict_check_cancellation",
+          "value": "(\"conflict_checks\".\"status\" = 'cancelled' AND \"conflict_checks\".\"cancelled_by\" IS NOT NULL AND \"conflict_checks\".\"cancelled_at\" IS NOT NULL AND \"conflict_checks\".\"cancel_reason\" IS NOT NULL AND length(trim(\"conflict_checks\".\"cancel_reason\")) > 0) OR (\"conflict_checks\".\"status\" != 'cancelled' AND \"conflict_checks\".\"cancelled_by\" IS NULL AND \"conflict_checks\".\"cancelled_at\" IS NULL AND \"conflict_checks\".\"cancel_reason\" IS NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

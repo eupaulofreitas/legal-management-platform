@@ -6,7 +6,7 @@ import {
   clientAddresses,
 } from "../database/schema/clients";
 import { auditEvents } from "../database/schema/audit";
-import { normalizeDigits } from "@/domain/validation/document-validators";
+import { normalizeDigits, normalizeSearchName } from "@/domain/validation/document-validators";
 import {
   ConflictError,
   NotFoundError,
@@ -69,10 +69,13 @@ export class DrizzleClientRepository implements ClientRepositoryPort {
             personType: input.personType,
             status: input.status,
             name: input.name ?? null,
+            normalizedName: input.name ? normalizeSearchName(input.name) : null,
             cpf: input.cpf ?? null,
             birthDate: input.birthDate ?? null,
             companyName: input.companyName ?? null,
+            normalizedCompanyName: input.companyName ? normalizeSearchName(input.companyName) : null,
             tradeName: input.tradeName ?? null,
+            normalizedTradeName: input.tradeName ? normalizeSearchName(input.tradeName) : null,
             cnpj: input.cnpj ?? null,
             notes: input.notes ?? null,
           })
@@ -464,6 +467,7 @@ export class DrizzleClientRepository implements ClientRepositoryPort {
         }
         if (input.name !== undefined) {
           updateData["name"] = input.name;
+          updateData["normalizedName"] = input.name ? normalizeSearchName(input.name) : null;
           affectedFields.push("name");
         }
         if (input.cpf !== undefined) {
@@ -476,10 +480,12 @@ export class DrizzleClientRepository implements ClientRepositoryPort {
         }
         if (input.companyName !== undefined) {
           updateData["companyName"] = input.companyName;
+          updateData["normalizedCompanyName"] = input.companyName ? normalizeSearchName(input.companyName) : null;
           affectedFields.push("companyName");
         }
         if (input.tradeName !== undefined) {
           updateData["tradeName"] = input.tradeName;
+          updateData["normalizedTradeName"] = input.tradeName ? normalizeSearchName(input.tradeName) : null;
           affectedFields.push("tradeName");
         }
         if (input.cnpj !== undefined) {

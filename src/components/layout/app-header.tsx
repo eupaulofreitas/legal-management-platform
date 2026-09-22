@@ -15,11 +15,17 @@ export function AppHeader() {
           <Link href="/" className="nav-link">
             Visão Geral
           </Link>
-          <Link href="/clients" className="nav-link active">
+          <Link href="/clients" className="nav-link">
             Clientes
           </Link>
           <Link href="/clients/new" className="nav-link">
             + Novo Cliente
+          </Link>
+          <Link href="/conflict-checks" className="nav-link">
+            Conflitos
+          </Link>
+          <Link href="/conflict-checks/new" className="nav-link">
+            + Nova Verificação
           </Link>
           <Link href="/api/health" className="nav-link" target="_blank" rel="noopener noreferrer">
             Status da API
