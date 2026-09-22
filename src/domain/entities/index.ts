@@ -9,3 +9,4 @@ export interface SystemUser {
 }
 
 export * from "./client";
+export * from "./conflict-check";

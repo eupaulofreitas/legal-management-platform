@@ -6,3 +6,4 @@
 export * from "./auth.port";
 export * from "./client-repository.port";
 export * from "./audit-repository.port";
+export * from "./conflict-check-repository.port";
