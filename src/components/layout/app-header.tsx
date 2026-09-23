@@ -27,6 +27,12 @@ export function AppHeader() {
           <Link href="/conflict-checks/new" className="nav-link">
             + Nova Verificação
           </Link>
+          <Link href="/cases" className="nav-link">
+            Processos
+          </Link>
+          <Link href="/cases/new" className="nav-link">
+            + Novo Processo
+          </Link>
           <Link href="/api/health" className="nav-link" target="_blank" rel="noopener noreferrer">
             Status da API
           </Link>

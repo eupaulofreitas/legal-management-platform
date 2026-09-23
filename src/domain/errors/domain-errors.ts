@@ -22,8 +22,8 @@ export class NotFoundError extends DomainError {
 }
 
 export class ConflictError extends DomainError {
-  constructor(message = "Conflito com recurso existente.") {
-    super(message, 409, "CONFLICT");
+  constructor(message = "Conflito com recurso existente.", code = "CONFLICT") {
+    super(message, 409, code);
     this.name = "ConflictError";
   }
 }

@@ -243,3 +243,26 @@ Para assegurar correspondência simétrica exata sem chamadas dinâmicas pesadas
 - **Fase C (Transação Curta - Sucesso)**: Inserção com deduplicação de matches, conclusão do run (`completed`), avanço do check para `pending_review` e auditoria.
 - **Fase D (Transação Compensatória)**: Marcação do run como `failed` com código sanitizado (`EXECUTION_INTERNAL_ERROR`). O `conflict_check` **nunca** recebe status `failed`: retorna a um estado seguro derivado do último run `completed` anterior (com conclusão $\rightarrow$ `reviewed`, sem conclusão $\rightarrow$ `pending_review`, sem nenhum run concluído $\rightarrow$ `draft`). Não degrada uma verificação previamente revisada para `pending_review` apenas por falha em uma nova execução.
 - **Concorrência**: Controle otimista de versão via `UPDATE ... WHERE id = :id AND version = :version`, retornando `HTTP 409 Conflict` sob corrida de escritas.
+
+---
+
+## 11. Módulo de Processos e Casos Jurídicos
+
+O módulo de **Processos e Casos** implementa a gestão unificada de demandas contenciosas e consultivas, abrangendo processos judiciais, administrativos e extrajudiciais em conformidade com as regras deontológicas e de governança.
+
+### 11.1 Tipos de Processos e Numeração Processual
+- **Judicial**: Suporte a numeração no padrão CNJ (20 dígitos) validada deterministicamente pelo algoritmo de Módulo 97 em TypeScript puro (sem pacotes externos) com garantia de unicidade global por índice parcial no PostgreSQL. Captura autoridade judiciária, comarca e órgão julgador.
+- **Administrativo**: Numeração administrativa com normalização determinística por órgão, unidade administrativa e esfera.
+- **Extrajudicial**: Demandas consultivas, societárias ou arbitrais sem imposição de identificadores ou autoridades artificiais.
+
+### 11.2 Agregado e Relações
+- **`legal_cases`**: Agregado raiz da demanda contendo metadados processuais, valor da causa em precisão decimal exata (`numeric(15,2)`), segredo de justiça e classificação interna de acesso.
+- **`case_clients`**: Relação N:N entre o caso e clientes cadastrados no escritório, com garantia estrutural de exatamente um cliente principal ativo para casos em tramitação (`intake`, `active`, `suspended`).
+- **`case_parties`**: Cadastro das partes integrantes da demanda (representadas, contrárias e terceiros intervenientes), permitindo que uma mesma pessoa física ou jurídica exerça múltiplos papéis processuais juridicamente válidos no mesmo caso (ex: réu e reconvinte), rejeitando duplicatas idênticas.
+
+### 11.3 Soft Removal, Restore Seguro e Concorrência
+- **Soft Removal**: Nenhuma relação de clientes ou partes sofre hard delete operacional pela API; todas as exclusões registram `removed_at`, `removed_by` e `removal_reason`.
+- **Restore Seguro**: A restauração reverte remoções históricas e impede conflitos ativos: rejeita com `HTTP 409` (`ACTIVE_CLIENT_RELATION_EXISTS`, `PRIMARY_CLIENT_CONFLICT`, `ACTIVE_PARTY_EXISTS`) caso já exista registro equivalente ativo.
+- **Optimistic Locking**: Mutação atômica em transação única (`legal_cases.version = version + 1`) para todas as alterações do caso e de suas entidades filhas.
+- **Auditoria**: Eventos imutáveis em `audit_events` sem persistência de PII.
+- **Integrações Futuras**: O módulo opera com dados locais em PostgreSQL, sem integração ativada com DJEN ou DataJud nesta versão.

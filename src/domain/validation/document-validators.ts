@@ -176,3 +176,53 @@ export function maskContact(contact: string | null | undefined, type: "email" | 
   }
   return "***";
 }
+
+/**
+ * Normaliza número de processo judicial ou administrativo, mantendo apenas caracteres alfanuméricos.
+ */
+export function normalizeProcessNumber(processNumber: string | null | undefined): string {
+  if (!processNumber) return "";
+  return processNumber.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+}
+
+/**
+ * Valida deterministicamente número de processo judicial no padrão CNJ (Resolução 65/2008).
+ * Formato esperado: NNNNNNN-DD.AAAA.J.TR.OOOO (20 dígitos).
+ * Algoritmo: Módulo 97 Base 10 (ISO 7064).
+ */
+export function validateCnjProcessNumber(processNumber: string | null | undefined): boolean {
+  if (!processNumber) return false;
+  const digits = normalizeDigits(processNumber);
+  if (digits.length !== 20) return false;
+
+  const n = digits.substring(0, 7);
+  const dd = digits.substring(7, 9);
+  const aaaa = digits.substring(9, 13);
+  const j = digits.substring(13, 14);
+  const tr = digits.substring(14, 16);
+  const oooo = digits.substring(16, 20);
+
+  const year = Number(aaaa);
+  if (year < 1900 || year > 2100) return false;
+
+  const segment = Number(j);
+  if (segment < 1 || segment > 9) return false;
+
+  // Monta a sequência base de 18 dígitos: NNNNNNN + AAAA + J + TR + OOOO
+  const baseSequence = `${n}${aaaa}${j}${tr}${oooo}`;
+  const remainder = BigInt(baseSequence + "00") % 97n;
+  const expectedDvNumber = 98n - remainder;
+  const expectedDv = expectedDvNumber.toString().padStart(2, "0");
+
+  return dd === expectedDv;
+}
+
+/**
+ * Formata um número CNJ normalizado de 20 dígitos para exibição: NNNNNNN-DD.AAAA.J.TR.OOOO
+ */
+export function formatCnjProcessNumber(processNumber: string | null | undefined): string {
+  if (!processNumber) return "";
+  const digits = normalizeDigits(processNumber);
+  if (digits.length !== 20) return processNumber;
+  return `${digits.slice(0, 7)}-${digits.slice(7, 9)}.${digits.slice(9, 13)}.${digits.slice(13, 14)}.${digits.slice(14, 16)}.${digits.slice(16, 20)}`;
+}

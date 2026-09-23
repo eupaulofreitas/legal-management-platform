@@ -15,6 +15,13 @@
       "when": 1790036608561,
       "tag": "0001_huge_prodigy",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790129690671,
+      "tag": "0002_marvelous_deathstrike",
+      "breakpoints": true
     }
   ]
 }
